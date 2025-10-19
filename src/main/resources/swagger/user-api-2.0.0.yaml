@@ -1,0 +1,125 @@
+openapi: 3.0.3
+info:
+  title: User API
+  version: 2.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local server
+paths:
+  /users:
+    get:
+      tags:
+        - user-controller
+      summary: Retrieve all users or filter by name
+      operationId: findAllUsers
+      parameters:
+        - name: name
+          in: query
+          description: Filter users by name (partial match)
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+    post:
+      tags:
+        - user-controller
+      summary: Create a new user
+      operationId: createUser
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRequest'
+      responses:
+        '201':
+          description: User created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserResponse'
+components:
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the user
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Full name of the user
+        contacts:
+          type: array
+          description: List of user contacts (phone or email)
+          items:
+            $ref: '#/components/schemas/Contact'
+      required:
+        - id
+        - name
+    UserRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Full name of the user
+        contacts:
+          type: array
+          description: List of user contacts (phone or email)
+          items:
+            $ref: '#/components/schemas/Contact'
+      required:
+        - name
+    Contact:
+      type: object
+      discriminator:
+        propertyName: type
+        mapping:
+          phone: '#/components/schemas/PhoneContact'
+          email: '#/components/schemas/EmailContact'
+      required:
+        - type
+      properties:
+        type:
+          type: string
+          enum: [phone, email]
+          description: Type of the contact
+    PhoneContact:
+      allOf:
+        - $ref: '#/components/schemas/Contact'
+        - type: object
+          properties:
+            phoneNumber:
+              type: string
+              description: Contact phone number
+              minLength: 8
+              maxLength: 20
+              pattern: '^[0-9+\-()\s]+$'
+          required:
+            - phoneNumber
+    EmailContact:
+      allOf:
+        - $ref: '#/components/schemas/Contact'
+        - type: object
+          properties:
+            email:
+              type: string
+              format: email
+              description: Contact email address
+          required:
+            - email

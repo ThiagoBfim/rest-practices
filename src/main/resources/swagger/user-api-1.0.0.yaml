@@ -1,0 +1,49 @@
+openapi: 3.0.3
+info:
+  title: User API
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local server
+paths:
+  /users:
+    get:
+      tags:
+        - user-controller
+      summary: Retrieve all users or filter by name
+      operationId: findAllUsers
+      parameters:
+        - name: name
+          in: query
+          description: Filter users by name (partial match)
+          required: false
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 50
+      responses:
+        '200':
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserResponse'
+components:
+  schemas:
+    UserResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          description: Unique identifier of the user
+        name:
+          type: string
+          minLength: 2
+          maxLength: 100
+          description: Full name of the user
+      required:
+        - id
+        - name
